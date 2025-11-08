@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsive Form Validation Example</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* Light gray background */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+        /* Custom styles for focus state and shadows */
+        .form-container {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            max-width: 480px;
+            width: 100%;
+        }
+        .input-field {
+            transition: all 0.2s;
+        }
+        .input-field:focus {
+            border-color: #3b82f6; /* Blue-500 */
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+            outline: none;
+        }
+        .success-message {
+            background-color: #d1fae5; /* Green-100 */
+            color: #065f46; /* Green-800 */
+        }
+        .error-text {
+            color: #ef4444; /* Red-500 */
+            font-size: 0.875rem; /* text-sm */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <h1 class="text-3xl font-extrabold text-gray-900 mb-6 text-center">User Registration</h1>
+        
+        <form id="registrationForm" class="space-y-6">
+            
+            <!-- Full Name Field -->
+            <div>
+                <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                <input type="text" id="fullName" name="fullName" placeholder="John Doe" 
+                       class="input-field w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                <p id="fullNameError" class="error-text mt-1"></p>
+            </div>
+
+            <!-- Email Field -->
+            <div>
+                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" 
+                       class="input-field w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                <p id="emailError" class="error-text mt-1"></p>
+            </div>
+
+            <!-- Password Field -->
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                <input type="password" id="password" name="password" placeholder="Must be at least 8 characters" 
+                       class="input-field w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                <p id="passwordError" class="error-text mt-1"></p>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" 
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-200 ease-in-out shadow-md hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50">
+                Register
+            </button>
+        </form>
+        
+        <!-- Success/Error Message Box -->
+        <div id="messageBox" class="mt-6 p-4 rounded-lg hidden" role="alert"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('registrationForm');
+        const fullNameInput = document.getElementById('fullName');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const messageBox = document.getElementById('messageBox');
+        
+        // Helper to display error messages under the input field
+        function displayError(inputElement, message) {
+            const errorElement = document.getElementById(inputElement.id + 'Error');
+            errorElement.textContent = message;
+            inputElement.classList.add('border-red-500');
+            inputElement.classList.remove('border-gray-300');
+        }
+
+        // Helper to clear error messages and reset styles
+        function clearError(inputElement) {
+            const errorElement = document.getElementById(inputElement.id + 'Error');
+            errorElement.textContent = '';
+            inputElement.classList.remove('border-red-500');
+            inputElement.classList.add('border-gray-300');
+        }
+
+        // Helper for showing general success or failure message
+        function showMessage(type, content) {
+            messageBox.textContent = content;
+            messageBox.classList.remove('hidden', 'success-message', 'bg-red-100', 'text-red-800');
+            
+            if (type === 'success') {
+                messageBox.classList.add('success-message');
+            } else if (type === 'error') {
+                messageBox.classList.add('bg-red-100', 'text-red-800');
+            }
+        }
+
+        // Validation Functions
+        
+        function validateFullName() {
+            if (fullNameInput.value.trim() === '') {
+                displayError(fullNameInput, 'Full Name is required.');
+                return false;
+            }
+            clearError(fullNameInput);
+            return true;
+        }
+
+        function validateEmail() {
+            const emailValue = emailInput.value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (emailValue === '') {
+                displayError(emailInput, 'Email Address is required.');
+                return false;
+            } else if (!emailRegex.test(emailValue)) {
+                displayError(emailInput, 'Please enter a valid email format (e.g., user@domain.com).');
+                return false;
+            }
+            clearError(emailInput);
+            return true;
+        }
+
+        function validatePassword() {
+            const passwordValue = passwordInput.value;
+            
+            if (passwordValue === '') {
+                displayError(passwordInput, 'Password is required.');
+                return false;
+            } else if (passwordValue.length < 8) {
+                displayError(passwordInput, 'Password must be at least 8 characters long.');
+                return false;
+            }
+            clearError(passwordInput);
+            return true;
+        }
+
+        // Event Listeners for Real-time Validation (on blur)
+        fullNameInput.addEventListener('blur', validateFullName);
+        emailInput.addEventListener('blur', validateEmail);
+        passwordInput.addEventListener('blur', validatePassword);
+        
+        // Main Form Submission Handler
+        form.addEventListener('submit', function(event) {
+            event.preventDefault(); // Stop the default form submission
+            
+            // Re-run all validations to catch any skipped fields
+            const isFullNameValid = validateFullName();
+            const isEmailValid = validateEmail();
+            const isPasswordValid = validatePassword();
+            
+            // Check if all fields are valid
+            if (isFullNameValid && isEmailValid && isPasswordValid) {
+                // Form is valid! Perform submission logic here (e.g., send data to a server)
+                
+                // Clear the form fields
+                form.reset();
+                
+                // Show success message
+                showMessage('success', 'Success! Registration form submitted successfully.');
+                
+            } else {
+                // Show general failure message
+                showMessage('error', 'Please correct the errors above before submitting.');
+            }
+        });
+        
+        // Clear message box when user starts typing again
+        [fullNameInput, emailInput, passwordInput].forEach(input => {
+            input.addEventListener('input', () => {
+                messageBox.classList.add('hidden');
+                messageBox.textContent = '';
+            });
+        });
+
+    </script>
+</body>
+</html>
